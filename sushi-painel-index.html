@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<title>Sushi in Box — Painel</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#0b0b0f;--card:#17171f;--card2:#1e1e28;--line:#2a2a38;--txt:#f5f2ee;--mut:#a7a3ad;--org:#ff5a1f;--org2:#ff7a3c;--grn:#22c55e;--red:#ef4444;--blu:#3b82f6;--amb:#f59e0b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#3a1408 0,transparent 60%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:96px}
+button{font:inherit;cursor:pointer;border:0}
+input,select,textarea{font:inherit;color:var(--txt);background:#101018;border:1px solid var(--line);border-radius:14px;padding:14px;width:100%}
+label{font-size:13px;color:var(--mut);display:block;margin:14px 0 6px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 8px}
+header{display:flex;align-items:center;gap:12px}
+header img{width:52px;height:52px;border-radius:14px;object-fit:cover;border:1px solid var(--line)}
+h1{font-size:22px;margin:0} h1 span{color:var(--org2)}
+.sub{color:var(--mut);font-size:13px}
+.demo{background:#3a2a08;border:1px solid #7a5a12;color:#ffd88a;border-radius:14px;padding:10px 14px;font-size:13px;margin-top:14px}
+.storebar{display:flex;gap:10px;margin-top:16px}
+.pill{display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:16px;font-weight:700;border:1px solid}
+.pill.open{color:#7ee2a3;border-color:#14532d;background:#0c2417}.pill.closed{color:#fca5a5;border-color:#7f1d1d;background:#2a0d0d}
+.dot{width:10px;height:10px;border-radius:50%;background:currentColor}
+.btn{border-radius:16px;padding:16px 18px;font-weight:800;font-size:16px;background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.org{background:linear-gradient(135deg,var(--org),#e63e00);color:#fff;border:0}
+.btn.grn{background:var(--grn);color:#fff;border:0}.btn.red{background:transparent;color:#ff8a7a;border:1px solid #7f2d1d;flex:1}
+.btn:active{transform:scale(.98)} .btn:disabled{opacity:.5}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.stat b{font-size:24px;display:block}.stat span{color:var(--mut);font-size:12px}
+.stat.hot{border-color:#7a3410;background:#241109}
+h2{font-size:19px;margin:24px 0 12px;display:flex;align-items:center;gap:8px}
+.badge{background:var(--org);color:#fff;border-radius:999px;font-size:12px;padding:2px 9px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.card.new{border-color:#7a3410;background:linear-gradient(180deg,#241109,var(--card))}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+.mut{color:var(--mut);font-size:13px}.price{font-size:20px;font-weight:800}
+.st{font-size:12px;font-weight:800;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.st.CREATED{background:#431407;color:#ffb38a}.st.APPROVED{background:#172554;color:#93c5fd}
+.st.DONE{background:#052e16;color:#86efac}.st.SENT{background:#052e16;color:#6ee7b7}
+.st.OVER{background:#26262f;color:#a7a3ad}.st.CANCELED{background:#2a0d0d;color:#fca5a5}
+.act{margin-top:12px;width:100%}
+.items{margin:8px 0;color:#ddd6ce;font-size:14px;line-height:1.5}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(13,13,18,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;color:var(--mut);font-size:12px;font-weight:700;padding:8px 14px;border-radius:14px}
+nav button.on{color:var(--org2);background:#241109}
+nav .ico{display:block;font-size:20px;margin-bottom:2px}
+.fab{position:fixed;right:16px;bottom:92px;z-index:6;border-radius:999px;padding:16px 20px;font-weight:900;background:linear-gradient(135deg,var(--org),#e63e00);color:#fff;box-shadow:0 10px 30px rgba(255,90,31,.35)}
+.switch{position:relative;width:58px;height:32px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:#3a3a48;border-radius:999px;transition:.2s}
+.switch i:after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked + i{background:var(--org)} .switch input:checked + i:after{left:30px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{width:40px;height:40px;border-radius:12px;background:var(--card2);color:var(--txt);font-size:20px;border:1px solid var(--line)}
+.qty b{min-width:22px;text-align:center}
+.hidden{display:none!important}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10;overflow:auto}
+.sheet .box{max-width:560px;margin:24px auto;background:#121218;border:1px solid var(--line);border-radius:24px;padding:20px 18px 28px}
+.toast{position:fixed;left:16px;right:16px;bottom:160px;z-index:20;background:#1e293b;border:1px solid #334155;color:#fff;border-radius:16px;padding:14px 16px;font-size:14px;display:none}
+.pin{max-width:380px;margin:12vh auto;padding:24px;text-align:center}
+.pin input{text-align:center;font-size:28px;letter-spacing:10px}
+.cat{color:var(--org2);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:20px 0 8px}
+.off{opacity:.45}
+.note{font-size:13px;color:#ffd88a;background:#2a2008;border:1px solid #5a4710;border-radius:14px;padding:12px;margin-top:12px;line-height:1.45}
+</style>
+</head>
+<body>
+
+<div id="pinScreen" class="pin">
+  <img src="logo.jpg" alt="" style="width:84px;height:84px;border-radius:20px;object-fit:cover">
+  <h1>Sushi in <span>Box</span></h1>
+  <p class="sub">Painel de gestão — digite seu PIN para entrar.</p>
+  <input id="pinInput" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">
+  <button class="btn org" style="width:100%;margin-top:14px" onclick="enterPin()">Entrar</button>
+  <p class="sub" id="pinHint"></p>
+</div>
+
+<div id="app" class="hidden">
+<div class="wrap">
+  <header>
+    <img src="logo.jpg" alt="">
+    <div class="grow"><h1>Sushi in <span>Box</span></h1><div class="sub">Painel de gestão</div></div>
+    <button class="btn" id="bellBtn" style="padding:12px 14px" onclick="toggleBell()" title="Sino de pedidos novos">🔔</button>
+    <button class="btn" style="padding:12px 14px" onclick="loadAll(true)" title="Atualizar">↻</button>
+  </header>
+  <button id="pauseBell" class="btn red hidden" style="width:100%;margin:10px 0;font-size:18px" onclick="pauseBell()">🔕 Pausar o sino</button>
+  <button id="installBtn" class="btn org hidden" style="width:100%;margin:10px 0;font-size:17px" onclick="installApp()">📲 Instalar o painel no celular</button>
+  <div id="demoBanner" class="demo hidden">⚠️ <b>Modo exemplo:</b> dados de demonstração. Nada aqui altera a sua loja. Para ligar na Multi Pedidos, configure o proxy (veja o README).</div>
+
+  <div class="storebar">
+    <div id="storePill" class="pill open"><span class="dot"></span><span id="storeTxt">Loja aberta</span></div>
+    <button id="storeBtn" class="btn red" onclick="toggleStore()">⏻ Fechar loja</button>
+  </div>
+
+  <!-- PEDIDOS -->
+  <section id="tab-pedidos">
+    <div class="grid3">
+      <div class="stat"><b id="stCount">–</b><span>pedidos hoje</span></div>
+      <div class="stat"><b id="stSales">–</b><span>em vendas hoje</span></div>
+      <div class="stat hot"><b id="stWait">–</b><span>aguardando</span></div>
+    </div>
+    <h2>Pedidos de agora <span class="badge" id="waitBadge">0</span></h2>
+    <div id="orders"></div>
+    <h2>Concluídos hoje</h2>
+    <div id="ordersDone"></div>
+  </section>
+
+  <!-- PRODUTOS -->
+  <section id="tab-produtos" class="hidden">
+    <h2>Produtos</h2>
+    <p class="mut">Ligue ou desligue um produto do seu cardápio.</p>
+    <div id="productList"></div>
+  </section>
+
+  <!-- PREÇOS -->
+  <section id="tab-precos" class="hidden">
+    <h2>Preços</h2>
+    <p class="mut">Ajuste o preço e toque em Salvar. Os combos vêm primeiro.</p>
+    <div id="priceList"></div>
+  </section>
+</div>
+
+<button class="fab" onclick="openNewOrder()">＋ Novo pedido</button>
+<nav>
+  <button id="nav-pedidos" class="on" onclick="tab('pedidos')"><span class="ico">🧾</span>Pedidos</button>
+  <button id="nav-produtos" onclick="tab('produtos')"><span class="ico">🍣</span>Produtos</button>
+  <button id="nav-precos" onclick="tab('precos')"><span class="ico">🏷️</span>Preços</button>
+</nav>
+</div>
+
+<!-- NOVO PEDIDO -->
+<div id="sheet" class="sheet hidden">
+  <div class="box">
+    <div class="row"><h2 style="margin:0" class="grow">Novo pedido</h2><button class="btn" style="padding:10px 14px" onclick="closeSheet()">✕</button></div>
+    <label>Nome do cliente *</label><input id="fName" placeholder="Ex.: Maria Silva">
+    <label>Telefone / WhatsApp *</label><input id="fPhone" inputmode="tel" placeholder="(47) 99999-0000">
+    <label>Entrega ou retirada?</label>
+    <select id="fType" onchange="document.getElementById('addrBox').classList.toggle('hidden',this.value!=='delivery')">
+      <option value="delivery">Entrega</option><option value="balcony">Retirada no balcão</option>
+    </select>
+    <div id="addrBox">
+      <label>Rua *</label><input id="fStreet" placeholder="Rua das Flores">
+      <div class="row"><div class="grow"><label>Número *</label><input id="fNumber" placeholder="123"></div>
+      <div class="grow"><label>Bairro *</label><input id="fZone" placeholder="Centro"></div></div>
+      <label>Complemento / referência</label><input id="fComp" placeholder="Casa dos fundos, perto da praça…">
+    </div>
+    <h2>Itens do cardápio</h2>
+    <div id="formItems"></div>
+    <label>Pagamento</label>
+    <select id="fPay">
+      <option value="pix">Pix</option><option value="money">Dinheiro</option>
+      <option value="credit">Cartão de crédito</option><option value="debit">Cartão de débito</option>
+    </select>
+    <label>Troco para (só se for dinheiro)</label><input id="fChange" inputmode="decimal" placeholder="Ex.: 100">
+    <label>Observação</label><textarea id="fNotes" rows="2" placeholder="Ex.: sem cebolinha, entregar às 20h…"></textarea>
+    <div class="row" style="margin-top:18px"><div class="grow"><div class="mut">Total dos itens</div><div class="price" id="formTotal">R$ 0,00</div></div></div>
+    <button class="btn grn" style="width:100%;margin-top:12px" id="createBtn" onclick="createOrder()">✓ Criar pedido</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ===== CONFIGURAÇÃO =====
+   Depois de publicar o proxy (Supabase Edge Function), cole a URL dele aqui.
+   Ex.: "https://SEU-PROJETO.supabase.co/functions/v1/sushi-proxy"
+   Vazio = modo exemplo, com dados de demonstração. NUNCA cole o token da
+   Multi Pedidos neste arquivo: ele fica só no segredo do proxy. */
+const PROXY_URL = "https://qawxzphrxzjdvzetsree.supabase.co/functions/v1/sushi-proxy";
+
+const DEMO = !PROXY_URL;
+let pin = localStorage.getItem("sushiPin") || "";
+let storeOpen = true, products = [], orders = [], cart = {};
+
+const $ = id => document.getElementById(id);
+const brl = v => (Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; setTimeout(()=>t.style.display="none",4200); }
+function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+async function api(action, payload={}){
+  const r = await fetch(PROXY_URL,{method:"POST",headers:{"Content-Type":"application/json","x-panel-pin":pin},
+    body:JSON.stringify({action,...payload})});
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error || ("Erro "+r.status));
+  return data;
+}
+
+/* ===== PIN ===== */
+if(DEMO) $("pinHint").textContent = "Modo exemplo: use qualquer PIN de 4 dígitos.";
+async function enterPin(){
+  pin = $("pinInput").value.trim();
+  if(pin.length < 4){ toast("Digite seu PIN."); return; }
+  try{
+    if(!DEMO) await api("ping");
+    localStorage.setItem("sushiPin",pin);
+    $("pinScreen").classList.add("hidden"); $("app").classList.remove("hidden");
+    if(DEMO) $("demoBanner").classList.remove("hidden");
+    loadAll();
+  }catch(e){ toast("PIN incorreto ou proxy fora do ar. " + e.message); }
+}
+if(pin){ $("pinInput").value = pin; enterPin(); }
+
+/* ===== DADOS DE EXEMPLO ===== */
+function demoData(){
+  products = [
+    {id:1,name:"Combo 60 peças",price:69.90,active:true,cat:"Promoções",type:"general"},
+    {id:2,name:"Combo Justo 50 peças",price:59.90,active:true,cat:"Promoções",type:"general"},
+    {id:3,name:"Hot Filadélfia",price:32.90,active:true,cat:"Hot",type:"general"},
+    {id:4,name:"Hot Bis",price:34.90,active:true,cat:"Hot",type:"general"},
+    {id:5,name:"Uramaki Filadélfia",price:29.90,active:true,cat:"Uramaki",type:"general"},
+    {id:6,name:"Temaki de salmão",price:18.90,active:true,cat:"Temaki",type:"general"},
+    {id:7,name:"Temaki frito",price:21.90,active:false,cat:"Temaki",type:"general"},
+  ];
+  const now = Date.now();
+  orders = [
+    {id:1042,orderNo:1042,name:"Maria S. (exemplo)",status:"CREATED",totalNetValue:69.90,deliveryType:"delivery",createdAt:new Date(now-2*60000).toISOString(),items:[{name:"Combo 60 peças",quantity:1}]},
+    {id:1041,orderNo:1041,name:"João P. (exemplo)",status:"APPROVED",totalNetValue:92.80,deliveryType:"delivery",createdAt:new Date(now-13*60000).toISOString(),items:[{name:"Combo Justo 50 peças",quantity:1},{name:"Hot Filadélfia",quantity:1}]},
+    {id:1040,orderNo:1040,name:"Ana L. (exemplo)",status:"SENT",totalNetValue:37.80,deliveryType:"delivery",createdAt:new Date(now-26*60000).toISOString(),items:[{name:"Temaki de salmão",quantity:2}]},
+    {id:1039,orderNo:1039,name:"Carlos M. (exemplo)",status:"OVER",totalNetValue:59.90,deliveryType:"balcony",createdAt:new Date(now-70*60000).toISOString(),items:[{name:"Combo Justo 50 peças",quantity:1}]},
+  ];
+}
+
+/* ===== NORMALIZAÇÃO DA API ===== */
+function normalizeMenu(menu){
+  const out = [];
+  for(const cat of (menu?.general || []))
+    for(const p of (cat.products || []))
+      out.push({id:p.id,name:p.name,price:Number(p.price)||0,cat:cat.name||"Cardápio",type:"general",
+        active: p.active !== false && p.available !== 0 && p.available !== false, categoryId:cat.id, raw:p});
+  for(const c of (menu?.combos || []))
+    out.push({id:c.id,name:c.name,price:Number(c.price)||0,cat:"Combos",type:"combo",
+      active: c.available !== false && !c.unavailable, raw:c});
+  return out;
+}
+
+async function loadAll(manual){
+  if(DEMO){ if(!products.length) demoData(); renderAll(); if(manual) toast("Dados de exemplo atualizados."); return; }
+  try{
+    const d = await api("bootstrap");
+    products = normalizeMenu(d.menu);
+    orders = d.orders || [];
+    if(typeof d.storeOpen === "boolean") storeOpen = d.storeOpen;
+    renderAll();
+    if(manual) toast("Atualizado com a Multi Pedidos.");
+  }catch(e){ toast("Não consegui carregar: " + e.message); }
+}
+
+/* ===== SINO DE PEDIDO NOVO =====
+   Toca em loop enquanto houver pedido "Novo" sem aceitar.
+   "Pausar o sino" silencia até chegar outro pedido novo;
+   o botão 🔔/🔕 do topo liga/desliga o sino de vez (fica salvo). */
+let bellOn = localStorage.getItem("sushiBell") !== "off";
+let bellPausedFor = new Set(), bellTimer = null, audioCtx = null, knownNew = null;
+function bellIcon(){ $("bellBtn").textContent = bellOn ? "🔔" : "🔕"; }
+function toggleBell(){
+  bellOn = !bellOn; localStorage.setItem("sushiBell", bellOn ? "on" : "off"); bellIcon();
+
+  if(!bellOn) stopBell(); else checkBell();
+  toast(bellOn ? "Sino de pedidos novos ligado." : "Sino desligado. Pedidos novos não vão tocar.");
+}
+function ding(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    [880, 1174].forEach((f,i)=>{
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.25, audioCtx.currentTime + i*0.18);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i*0.18 + 0.5);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + i*0.18); o.stop(audioCtx.currentTime + i*0.18 + 0.55);
+    });
+    if(navigator.vibrate) navigator.vibrate(200);
+  }catch(e){}
+}
+function startBell(){ if(bellTimer) return; ding(); bellTimer = setInterval(ding, 2500); $("pauseBell").classList.remove("hidden"); }
+function stopBell(){ if(bellTimer) clearInterval(bellTimer); bellTimer = null; $("pauseBell").classList.add("hidden"); }
+function pauseBell(){
+  orders.filter(o=>o.status==="CREATED").forEach(o=>bellPausedFor.add(o.id));
+  stopBell(); toast("Sino pausado. Ele volta a tocar no próximo pedido novo.");
+}
+function checkBell(){
+  const novos = orders.filter(o=>o.status==="CREATED");
+  if(knownNew === null){ knownNew = new Set(novos.map(o=>o.id)); }
+  else novos.forEach(o=>{ if(!knownNew.has(o.id)){ knownNew.add(o.id); bellPausedFor.delete(o.id); } });
+  const tocando = bellOn && novos.some(o=>!bellPausedFor.has(o.id));
+  if(tocando) startBell(); else stopBell();
+}
+bellIcon();
+
+/* ===== INSTALAR NO CELULAR (PWA) ===== */
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault(); installPrompt = e;
+  if(!window.matchMedia("(display-mode: standalone)").matches) $("installBtn").classList.remove("hidden");
+});
+async function installApp(){
+  if(!installPrompt){ toast("No menu do navegador, toque em 'Instalar app' ou 'Adicionar à tela inicial'."); return; }
+  installPrompt.prompt();
+  const r = await installPrompt.userChoice;
+  if(r.outcome === "accepted") $("installBtn").classList.add("hidden");
+  installPrompt = null;
+}
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ===== PEDIDOS ===== */
+const STATUS = {CREATED:"Novo",APPROVED:"Preparando",DONE:"Pronto",SENT:"Saiu para entrega",OVER:"Concluído",CANCELED:"Cancelado",SCHEDULED:"Agendado"};
+const NEXT = {CREATED:["APPROVED","✓ Aceitar","org"],APPROVED:["DONE","✓ Pronto","grn"],DONE:["SENT","🛵 Saiu para entrega","grn"],SENT:["OVER","✓ Concluir",""]};
+function ago(iso){ const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000)); return m<1?"agora":m<60?`há ${m} min`:`há ${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`; }
+function orderCard(o){
+  const nx = NEXT[o.status];
+  const items = (o.items||[]).map(i=>`${i.quantity||1}x ${esc(i.name)}`).join("<br>");
+  return `<div class="card ${o.status==="CREATED"?"new":""}">
+    <div class="row"><b>#${esc(o.orderNo ?? o.id)}</b><span class="mut">${ago(o.createdAt)}</span>
+      <span class="grow"></span><span class="st ${esc(o.status)}">● ${STATUS[o.status]||esc(o.status)}</span></div>
+    <div style="margin-top:8px"><b>${esc(o.name || o.client?.name || "Cliente")}</b>
+      <span class="mut">· ${o.deliveryType==="delivery"?"Delivery":"Retirada"}</span></div>
+    <div class="items">${items}</div>
+    <div class="row"><span class="price">${brl(o.totalNetValue ?? o.total)}</span></div>
+    ${nx?`<button class="btn ${nx[2]} act" onclick="advance(${o.id},'${nx[0]}')">${nx[1]}</button>`:""}
+  </div>`;
+}
+async function advance(id,status){
+  if(DEMO){ const o=orders.find(x=>x.id===id); if(o) o.status=status; renderAll(); toast("Exemplo: status atualizado só nesta tela."); return; }
+  try{ await api("order_status",{orderId:id,status}); await loadAll(); }
+  catch(e){ toast("Não deu para atualizar: " + e.message); }
+}
+function renderOrders(){
+  const valid = orders.filter(o=>o.status!=="CANCELED");
+  const active = valid.filter(o=>!["OVER"].includes(o.status));
+  const done = valid.filter(o=>o.status==="OVER");
+  const waiting = valid.filter(o=>o.status==="CREATED").length;
+  $("stCount").textContent = valid.length;
+  $("stSales").textContent = brl(valid.reduce((s,o)=>s+(Number(o.totalNetValue ?? o.total)||0),0));
+  $("stWait").textContent = waiting; $("waitBadge").textContent = active.length;
+  $("orders").innerHTML = active.length ? active.map(orderCard).join("") : `<div class="card mut">Nenhum pedido agora. Quando entrar um, ele aparece aqui.</div>`;
+  $("ordersDone").innerHTML = done.length ? done.map(orderCard).join("") : `<div class="card mut">Nada concluído ainda hoje.</div>`;
+  checkBell();
+}
+
+/* ===== LOJA ===== */
+function renderStore(){
+  $("storePill").className = "pill " + (storeOpen?"open":"closed");
+  $("storeTxt").textContent = storeOpen ? "Loja aberta" : "Loja fechada";
+  $("storeBtn").textContent = storeOpen ? "⏻ Fechar loja" : "⏻ Abrir loja";
+}
+async function toggleStore(){
+  if(DEMO){ storeOpen=!storeOpen; renderStore(); toast("Exemplo: loja " + (storeOpen?"aberta":"fechada") + " só nesta tela."); return; }
+  try{ const d = await api("store_toggle",{open:!storeOpen}); storeOpen = d.storeOpen; renderStore(); }
+  catch(e){ toast(e.message); }
+}
+
+/* ===== PRODUTOS E PREÇOS ===== */
+const isCombo = p => /combo\s*(60|justo)/i.test(p.name);
+function sortedProducts(){ return [...products].sort((a,b)=>(isCombo(b)-isCombo(a)) || a.name.localeCompare(b.name)); }
+function renderProducts(){
+  let html="", lastCat="";
+  for(const p of sortedProducts()){
+    if(p.cat!==lastCat){ html+=`<div class="cat">${esc(p.cat)}</div>`; lastCat=p.cat; }
+    html+=`<div class="card row ${p.active?"":"off"}"><div class="grow"><b>${esc(p.name)}</b>
+      <div class="mut">${brl(p.price)} · ${p.active?"Ativo":"Desligado"}</div></div>
+      <label class="switch"><input type="checkbox" ${p.active?"checked":""} onchange="toggleProduct(${p.id},'${p.type}',this.checked)"><i></i></label></div>`;
+  }
+  $("productList").innerHTML = html || `<div class="card mut">Nenhum produto carregado.</div>`;
+}
+function renderPrices(){
+  $("priceList").innerHTML = sortedProducts().map(p=>`
+    <div class="card"><div class="row"><div class="grow"><b>${esc(p.name)}</b><div class="mut">${esc(p.cat)}</div></div></div>
+    <div class="row" style="margin-top:12px">
+      <div class="qty"><button onclick="bumpPrice(${p.id},'${p.type}',-1)">−</button>
+      <input id="price-${p.type}-${p.id}" inputmode="decimal" value="${p.price.toFixed(2).replace(".",",")}" style="width:110px;text-align:center;font-weight:800">
+      <button onclick="bumpPrice(${p.id},'${p.type}',1)">＋</button></div>
+      <button class="btn org grow" onclick="savePrice(${p.id},'${p.type}')">Salvar</button>
+    </div></div>`).join("") || `<div class="card mut">Nenhum produto carregado.</div>`;
+}
+function bumpPrice(id,type,dir){
+  const el=$(`price-${type}-${id}`); const v=(parseFloat(el.value.replace(",","."))||0)+dir*1;
+  el.value=Math.max(0,v).toFixed(2).replace(".",",");
+}
+async function toggleProduct(id,type,active){
+  const p=products.find(x=>x.id===id&&x.type===type);
+  if(DEMO){ if(p)p.active=active; renderProducts(); toast("Exemplo: produto " + (active?"ligado":"desligado") + " só nesta tela."); return; }
+  try{ await api("product_update",{productId:id,type,active}); if(p)p.active=active; renderProducts(); toast("Produto atualizado na Multi Pedidos."); }
+  catch(e){ renderProducts(); toast(e.message); }
+}
+async function savePrice(id,type){
+  const price=parseFloat($(`price-${type}-${id}`).value.replace(",","."));
+  if(!(price>0)){ toast("Confira o preço."); return; }
+  const p=products.find(x=>x.id===id&&x.type===type);
+  if(DEMO){ if(p)p.price=price; renderPrices(); renderProducts(); toast("Exemplo: preço salvo só nesta tela."); return; }
+  try{ await api("product_update",{productId:id,type,price}); if(p)p.price=price; renderProducts(); toast("Preço atualizado na Multi Pedidos."); }
+  catch(e){ toast(e.message); }
+}
+
+/* ===== NOVO PEDIDO ===== */
+function openNewOrder(){
+  cart={};
+  $("formItems").innerHTML = sortedProducts().filter(p=>p.active).map(p=>`
+    <div class="card row" style="padding:12px 14px"><div class="grow"><b>${esc(p.name)}</b>
+    <div class="mut">${brl(p.price)}</div></div>
+    <div class="qty"><button onclick="qty('${p.type}:${p.id}',-1)">−</button>
+    <b id="q-${p.type}-${p.id}">0</b><button onclick="qty('${p.type}:${p.id}',1)">＋</button></div></div>`).join("");
+  updateTotal(); $("sheet").classList.remove("hidden"); window.scrollTo(0,0);
+}
+function closeSheet(){ $("sheet").classList.add("hidden"); }
+function qty(key,dir){
+  cart[key]=Math.max(0,(cart[key]||0)+dir);
+  const [type,id]=key.split(":"); $(`q-${type}-${id}`).textContent=cart[key]; updateTotal();
+}
+function cartItems(){
+  return Object.entries(cart).filter(([,q])=>q>0).map(([key,q])=>{
+    const [type,id]=key.split(":"); const p=products.find(x=>String(x.id)===id&&x.type===type);
+    return {id:Number(id),qty:q,type,price:p?p.price:0,name:p?p.name:""};
+  });
+}
+function updateTotal(){ $("formTotal").textContent = brl(cartItems().reduce((s,i)=>s+i.price*i.qty,0)); }
+async function createOrder(){
+  const items=cartItems();
+  const payload={ name:$("fName").value.trim(), phone:$("fPhone").value.trim(),
+    deliveryType:$("fType").value, street:$("fStreet").value.trim(), number:$("fNumber").value.trim(),
+    zone:$("fZone").value.trim(), complement:$("fComp").value.trim(), payment:$("fPay").value,
+    changeValue:parseFloat(($("fChange").value||"").replace(",","."))||null,
+    notes:$("fNotes").value.trim(), items:items.map(({id,qty,type})=>({id,qty,type})),
+    total:items.reduce((s,i)=>s+i.price*i.qty,0) };
+  if(!payload.name||!payload.phone){ toast("Preencha nome e telefone do cliente."); return; }
+  if(!items.length){ toast("Adicione pelo menos um item."); return; }
+  if(payload.deliveryType==="delivery"&&(!payload.street||!payload.number||!payload.zone)){
+    toast("Para entrega, preencha rua, número e bairro."); return; }
+  if(DEMO){
+    orders.unshift({id:Date.now(),orderNo:Math.max(...orders.map(o=>o.orderNo||0))+1,
+      name:payload.name+" (exemplo)",status:"CREATED",totalNetValue:payload.total,
+      deliveryType:payload.deliveryType,createdAt:new Date().toISOString(),
+      items:items.map(i=>({name:i.name,quantity:i.qty}))});
+    closeSheet(); tab("pedidos"); renderAll(); toast("Exemplo: pedido criado só nesta tela."); return;
+  }
+  $("createBtn").disabled=true;
+  try{ await api("create_order",payload); closeSheet(); tab("pedidos"); await loadAll();
+    toast("Pedido criado na Multi Pedidos."); }
+  catch(e){ toast("Não deu para criar: " + e.message); }
+  finally{ $("createBtn").disabled=false; }
+}
+
+/* ===== NAVEGAÇÃO ===== */
+function tab(name){
+  for(const t of ["pedidos","produtos","precos"]){
+    $("tab-"+t).classList.toggle("hidden",t!==name);
+    $("nav-"+t).classList.toggle("on",t===name);
+  }
+  window.scrollTo(0,0);
+}
+function renderAll(){ renderStore(); renderOrders(); renderProducts(); renderPrices(); }
+setInterval(()=>{ if(!DEMO && !$("app").classList.contains("hidden")) loadAll(); }, 30000);
+</script>
+</body>
+</html>
